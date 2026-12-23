@@ -1,0 +1,60 @@
+[
+  {
+    "name": "list_runs",
+    "description": "List the test runs of the case with build, driver, hardware and number of log events.",
+    "annotations": {"readOnlyHint": true},
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^C[0-9]{3}$"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50}
+      },
+      "required": ["case_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "compare_runs",
+    "description": "Compare frame times of each candidate run with the baseline run on the same hardware.",
+    "annotations": {"readOnlyHint": true},
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^C[0-9]{3}$"}
+      },
+      "required": ["case_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "query_logs",
+    "description": "Read all warnings and errors of the case, or filter log lines by run, minimum level or text.",
+    "annotations": {"readOnlyHint": true},
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^C[0-9]{3}$"},
+        "run_id": {"type": ["string", "null"], "pattern": "^R[0-9]{5}$"},
+        "min_level": {"enum": ["INFO", "WARN", "ERROR"]},
+        "contains": {"type": ["string", "null"], "maxLength": 80},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50}
+      },
+      "required": ["case_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_incidents",
+    "description": "Find past incidents that are similar to a short description or log message.",
+    "annotations": {"readOnlyHint": true},
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "minLength": 3, "maxLength": 300},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 5}
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    }
+  }
+]
