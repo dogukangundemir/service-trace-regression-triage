@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "service-trace-regression-triage"
+version = "0.1.0"
+description = "Compares a small tool-using agent with fixed rules for performance-regression triage on synthetic service logs."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "A. Doğukan Gündemir" }]
+dependencies = [
+    "jsonschema>=4.21",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pydantic>=2.7",
+    "qdrant-client>=1.10",
+    "sentence-transformers>=3.0",
+    "torch>=2.4",
+    "transformers>=5.27.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-timeout>=2.3",
+    "ruff>=0.5",
+    "scipy>=1.12",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+timeout = 110
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["assets"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
