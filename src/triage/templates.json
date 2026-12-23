@@ -1,0 +1,95 @@
+{
+  "development": {
+    "fault": {
+      "slow_build": [
+        ["renderer", "WARN", "shader cache miss, pipeline rebuilt in {n} ms"],
+        ["assets", "WARN", "asset bundle loaded without compression in {n} ms"]
+      ],
+      "driver_change": [
+        ["graphics", "WARN", "driver fell back to compatibility mode after {n} ms"],
+        ["graphics", "ERROR", "driver reset the command queue, {n} ms lost"]
+      ],
+      "affected_configuration": [
+        ["scheduler", "WARN", "thermal limit reached, clock reduced for {n} ms"],
+        ["memory", "WARN", "memory budget exceeded on this hardware, {n} MB paged out"]
+      ],
+      "service_timeout": [
+        ["matchmaking", "ERROR", "request timeout after {n} ms"],
+        ["profile", "ERROR", "upstream timeout, no reply within {n} ms"]
+      ],
+      "missing_log_events": [
+        ["logwriter", "WARN", "log queue full, events dropped for {n} ms"],
+        ["logwriter", "WARN", "log writer stalled, {n} events lost"]
+      ]
+    },
+    "harmless": [
+      ["audio", "WARN", "audio buffer underrun of {n} samples"],
+      ["network", "WARN", "request timeout after {n} ms, retry succeeded"]
+    ],
+    "routine": ["engine", "INFO", "level loaded in {n} ms"]
+  },
+  "heldout": {
+    "fault": {
+      "slow_build": [
+        ["renderer", "WARN", "shader cache disabled by build flag, compile took {n} ms"],
+        ["engine", "WARN", "debug assertions active in frame loop, {n} ms per pass"]
+      ],
+      "driver_change": [
+        ["graphics", "WARN", "driver rejected the fast path, slow copy used for {n} ms"],
+        ["graphics", "ERROR", "kernel module restarted the graphics context after {n} ms"]
+      ],
+      "affected_configuration": [
+        ["scheduler", "WARN", "thermal throttling active on this device for {n} ms"],
+        ["memory", "WARN", "only {n} MB of video memory free, textures evicted"]
+      ],
+      "service_timeout": [
+        ["session", "ERROR", "connection timeout to session store after {n} ms"],
+        ["inventory", "ERROR", "deadline exceeded, waited {n} ms for inventory reply"]
+      ],
+      "missing_log_events": [
+        ["collector", "WARN", "events dropped, sink unavailable for {n} ms"],
+        ["collector", "WARN", "telemetry gap of {n} ms, sequence numbers skipped"]
+      ]
+    },
+    "harmless": [
+      ["audio", "WARN", "voice channel resynchronised after {n} ms"],
+      ["network", "WARN", "slow reply after {n} ms from profile service, recovered"]
+    ],
+    "routine": ["engine", "INFO", "scene ready after {n} ms"]
+  },
+  "incidents": [
+    ["slow_build", "Shaders compiled at run time after a build change",
+     "All hardware became slower with the new build because precompiled shaders were not shipped.",
+     "Bisect the build and compare its compile flags."],
+    ["slow_build", "Development checks left on in a release build",
+     "Extra validation code in every frame raised the median frame time.",
+     "Compare the build configuration with the last good build."],
+    ["driver_change", "Graphics driver update used a slower code path",
+     "Only runs with the new driver were slow; the same build was fine with the old driver.",
+     "Repeat the runs with the previous driver."],
+    ["driver_change", "Graphics context lost after driver update",
+     "The new driver restarted the device queue repeatedly.",
+     "Collect the driver log and test the previous version."],
+    ["affected_configuration", "One device model overheated",
+     "The clock speed dropped on a single hardware configuration.",
+     "Check temperature and clock speed on that configuration."],
+    ["affected_configuration", "Low video memory on one configuration",
+     "Textures were moved out of video memory on the smallest device.",
+     "Check the memory budget on that configuration."],
+    ["service_timeout", "Backend service did not answer in time",
+     "Requests waited for a remote service and caused rare, very long frames.",
+     "Check latency and health of the named service."],
+    ["service_timeout", "Session store connection expired",
+     "Tail frame time rose while the median stayed the same.",
+     "Inspect the connection pool of the session store."],
+    ["missing_log_events", "Log collector lost events",
+     "The log pipeline blocked, heartbeats were missing and some frames were long.",
+     "Check the capacity of the log queue."],
+    ["missing_log_events", "Gap in telemetry sequence numbers",
+     "Events were dropped while the sink was not reachable.",
+     "Compare the event counts with the baseline run."],
+    ["none", "Audio warnings without effect",
+     "Audio resynchronised and frame time did not change.",
+     "No action is needed."]
+  ]
+}
